@@ -1,109 +1,136 @@
-import { Leva } from 'leva'; // tool use for the controls the position to set the values of the 3D Model 
-import CanvasLoader from '../components/CanvasLoader.jsx';
-import { Canvas } from '@react-three/fiber';
 import { useMediaQuery } from 'react-responsive';
-import { PerspectiveCamera } from '@react-three/drei';
+import { useRef, useState } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 
-import Cube from '../components/Cube.jsx';
-import Rings from '../components/Rings.jsx';
-import ReactLogo from '../components/ReactLogo.jsx';
-import Button from '../components/Button.jsx';
-import Target from '../components/Target.jsx';
-import HeroCamera from '../components/HeroCamera.jsx';
-import { calculateSizes } from '../constants/index.js';
-import { HackerRoom } from '../components/HackerRoom.jsx';
-import { Suspense } from 'react';
+const stages = [
+  ['01', 'Software delivery', 'Development & deployment', 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16'],
+  ['02', 'Business development', 'Estimates & proposals', 'M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h4'],
+  ['03', 'Client discovery', 'Goals & requirements', 'M3 4h18v13H9l-5 4v-4H3z M8 9h8 M8 13h5'],
+];
 
-const Hero = () => {
-    // Use media queries to determine screen size
-    const isSmall = useMediaQuery({ maxWidth: 440 });
-    const isMobile = useMediaQuery({ maxWidth: 768 });
-    const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1024 });
+const roles = ['Full-Stack Development', 'Business Development', 'Client Interaction'];
 
-    const sizes = calculateSizes(isSmall, isMobile, isTablet);
-
-    return (
-        <section className="min-h-screen w-full flex flex-col relative" id="home">
-            {/* Radial glow background */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.06)_0%,transparent_60%)] pointer-events-none" />
-
-            <div className="w-full mx-auto flex flex-col sm:mt-36 mt-20 c-space gap-3 relative z-10">
-                <p className="sm:text-3xl text-xl font-medium text-white text-center font-mono">
-                    Hi, I am Kiranjeet Kour <span className="waving-hand">👋</span>
-                </p>
-                {/* <p className="hero_tag text-gray_gradient font-sans ">SOFTWARE DEVELOPER</p> */}
-            </div>
-
-            {/* Floating Info Cards */}
-         {!isMobile && (
-  <>
-    {/* Left Card */}
-    <div className="absolute left-10 top-1/3 z-10 glassmorphism p-5 rounded-2xl border border-white/5 shadow-2xl flex flex-col gap-2 max-w-[250px] transition-all duration-300 hover:border-purple-500/30 hover:scale-105">
-      <span className="text-purple-400 font-bold text-xs tracking-widest uppercase">
-        ENGINEERING
-      </span>
-
-      <h4 className="text-white font-semibold text-base">
-        Full-Stack & System Design
-      </h4>
-
-      <p className="text-gray-400 text-[11px] leading-relaxed">
-        Building production-grade web & mobile applications with
-        scalable architecture, clean code, and high-performance systems.
-      </p>
+function Role({ progress }) {
+  const [active, setActive] = useState(() => Math.round(progress.get() * 2));
+  useMotionValueEvent(progress, 'change', value => setActive(Math.round(value * 2)));
+  return (
+    <div className="role-window">
+      <span aria-hidden="true" className="hidden motion-reduce:block">IT &amp; Business Development</span>
+      <span className="sr-only">Full-stack development, business development and client interaction</span>
+      <motion.div aria-hidden="true" className="role-reel" animate={{ y: -100 * active + '%' }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+        {roles.map(role => <div key={role}>{role}</div>)}
+      </motion.div>
     </div>
+  );
+}
 
-    {/* Right Card */}
-    <div className="absolute right-10 top-1/3 z-10 glassmorphism p-5 rounded-2xl border border-white/5 shadow-2xl flex flex-col gap-2 max-w-[250px] transition-all duration-300 hover:border-purple-500/30 hover:scale-105">
-      <span className="text-purple-400 font-bold text-xs tracking-widest uppercase">
-        INTELLIGENCE
-      </span>
+function pointerPosition(event) {
+  const box = event.currentTarget.getBoundingClientRect();
+  return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+}
 
-      <h4 className="text-white font-semibold text-base">
-        AI & ML Solutions
-      </h4>
+function light(event) {
+  if (event.pointerType !== 'mouse') return;
+  const [x, y] = pointerPosition(event);
+  const style = event.currentTarget.style;
+  style.setProperty('--light-x', x * 100 + '%');
+  style.setProperty('--light-y', y * 100 + '%');
+  style.setProperty('--drift-x', (x - .5) * 24 + 'px');
+  style.setProperty('--drift-y', (y - .5) * 18 + 'px');
+}
 
-      <p className="text-gray-400 text-[11px] leading-relaxed">
-        Integrating machine learning models and AI-driven features
-        to deliver intelligent, data-powered user experiences.
-      </p>
-    </div>
-  </>
-)}
+function attract(event) {
+  if (event.pointerType !== 'mouse') return;
+  const [x, y] = pointerPosition(event);
+  const el = event.currentTarget;
+  if (el.matches('a')) {
+    el.style.setProperty('--pull', (x - .5) * 14 + 'px ' + (y - .5) * 9 + 'px');
+  } else {
+    const pitch = (.5 - y) * 12;
+    const yaw = (x - .5) * 16;
+    el.style.setProperty('--tilt-axis', [pitch, yaw, 0, Math.hypot(pitch, yaw) + 'deg'].join(' '));
+  }
+}
 
-            <div className="w-full h-full absolute inset-0">
-                <Canvas className="w-full h-full">
-                    <Suspense fallback={<CanvasLoader />}>
-                    {/* To hide controller */}
-                    <Leva hidden />
-                    <PerspectiveCamera makeDefault position={[0, 0, 30]} />
+function Stage({ stage, index, progress }) {
+  const [number, title, subtitle, icon] = stage;
+  const focus = useTransform(progress, value => Math.max(0, 1 - Math.abs(value * 2 - index)));
+  const z = useTransform(focus, [0, 1], [-115, 96]);
+  const rotateY = useTransform(focus, [0, 1], [-30, 0]);
+  const rotateX = useTransform(focus, [0, 1], [5, 0]);
+  const x = useTransform(focus, [0, 1], ['5%', '-3%']);
+  const y = useTransform(progress, [0, 0.5, 1], ['0%', (index - 1) * 6 + '%', '0%']);
+  const opacity = useTransform(focus, [0, 1], [0.76, 1]);
+  return (
+    <motion.div className="process-layer" onPointerMove={attract} style={{ transformPerspective: 1050, x, y, z, rotateY, rotateX, opacity }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+        <path d={icon} />
+      </svg>
+      <div><strong>{title}</strong><span>{subtitle}</span></div>
+      <small>{number}</small>
+    </motion.div>
+  );
+}
 
-                    <HeroCamera isMobile={isMobile}>
-                        <HackerRoom scale={sizes.deskScale} position={sizes.deskPosition} rotation={[0.1, -Math.PI, 0]} />
-                    </HeroCamera>
+export default function Hero() {
+  const track = useRef(null);
+  const pinned = useMediaQuery({
+    query: '(min-width: 900px) and (min-height: 520px), (max-width: 480px) and (min-height: 780px)',
+  });
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ['start start', pinned ? 'end end' : 'end 36%'],
+  });
+  // Hold each card face-on between the two depth transitions.
+  const progress = useTransform(scrollYProgress, value => {
+    const step = value < 0.5 ? 0 : 1;
+    const t = Math.max(0, Math.min(1, (value * 2 - step - 0.14) / 0.72));
+    return (step + t * t * (3 - 2 * t)) / 2;
+  });
+  const fracture = useTransform(progress, [0, 0.26, 0.52, 0.76, 1], [0, 1, 0, 0.8, 0]);
+  const gap = useTransform(fracture, [0, 1], ['0em', '0.028em']);
+  const angle = useTransform(fracture, [0, 1], ['0deg', '14deg']);
+  const scaleX = useTransform(scrollYProgress, [0, 1], [0.05, 1]);
 
-                    {!isMobile && (
-                        <group>
-                            <Target position={sizes.targetPosition} />
-                            <ReactLogo position={sizes.reactLogoPosition} />
-                            <Rings position={sizes.ringPosition} />
-                            <Cube position={sizes.cubePosition} />
-                        </group>
-                    )}
+  return (
+    <section id="home" ref={track}>
+      <div className="intro c-space" onPointerMove={light}>
+        <div className="hero-sky" aria-hidden="true">
+          {Array.from({ length: 80 }, (_, i) => (
+            <i key={i} style={{
+              left: ((i * 61.8034) % 100) + '%',
+              top: ((i * i * 13.27 + i * 19.3) % 100) + '%',
+              opacity: .18 + (i % 5) * .11,
+            }} />
+          ))}
+        </div>
+        <div className="relative z-10">
+          <Role progress={progress} />
+          <motion.h1 style={{ '--split': gap, '--tilt': angle }} className="fractured-name font-bold tracking-tight mt-4" aria-label="Kiranjeet Kour">
+            <span data-word="Kiranjeet">Kiranjeet</span>{' '}
+            <span data-word="Kour">Kour</span>
+          </motion.h1>
+          <p className="mt-5 text-neutral-300 leading-relaxed text-lg max-w-lg">
+            I work across IT sales, business development, and software engineering. I help clients define what they need, contribute to project estimates and proposals, and build and deploy web applications.
+          </p>
+          <div className="flex flex-wrap gap-3 mt-7">
+            <a onPointerMove={attract} className="action primary" href="#projects">Explore my work</a>
+            <a onPointerMove={attract} className="action" href="mailto:kiranjeetkour144@gmail.com">Let's work together</a>
+          </div>
+        </div>
+        <div className="process-view" aria-hidden="true">
+          <div className="process-stack">
+            {stages.map((stage, index) => (
+              <Stage key={stage[0]} stage={stage} index={index} progress={progress} />
+            ))}
+          </div>
+          <div className="stage-guide">
+            <span>Scroll to explore &darr;</span>
+            <div><motion.div style={{ scaleX }} /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-                    <ambientLight intensity={1} />
-                        <directionalLight position={[10, 10, 10]} intensity={0.5} />
-                    </Suspense>
-                </Canvas>
-            </div>
-
-            <div className="absolute bottom-7 left-0 right-0 w-full z-10 c-space">
-                <a href="#about" className="w-fit">
-                    <Button name="Let's work together" isBeam containerClass="sm:w-fit w-full sm:min-w-96" />
-                </a>
-            </div>
-        </section>
-    );
-};
-
-export default Hero;

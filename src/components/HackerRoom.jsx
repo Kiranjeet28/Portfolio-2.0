@@ -7,7 +7,7 @@ export function HackerRoom(props) {
   const materials = gltf?.materials ?? {};
 
   const monitortxt = useTexture('textures/desk/monitor.png');
-  const screenTxt = useTexture('textures/desk/screen.png');
+  const screenTxt = useTexture('textures/desk/screen.webp');
 
   return (
     <group {...props} dispose={null}>

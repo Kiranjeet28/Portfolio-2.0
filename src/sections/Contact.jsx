@@ -1,188 +1,103 @@
-import emailjs from '@emailjs/browser';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import useAlert from '../hooks/useAlert.js';
-import Alert from '../components/Alert.jsx';
-import { NeonGradientCard } from '../components/animations/borderAnimation.jsx';
+const address = 'kiranjeetkour144@gmail.com';
+export default function Contact() {
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
 
-const Contact = () => {
-  const formRef = useRef();
-
-  const { alert, showAlert, hideAlert } = useAlert();
-
-  const [loading, setLoading] = useState(false);
-
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-
-  const handleChange = ({ target: { name, value } }) => {
-    setForm({
-      ...form,
-      [name]: value,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setLoading(true);
-
+  async function copyAddress() {
     try {
-      await emailjs.send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-        {
-          from_name: form.name,
-          from_email: form.email,
-
-          to_name: 'Kiranjeet Kour',
-          to_email: 'kiranjeetkour144@gmail.com',
-
-          message: `
-Name: ${form.name}
-
-Gmail: ${form.email}
-
-Message:
-${form.message}
-`,
-        },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-      );
-
-
-      setLoading(false);
-
-      showAlert({
-        show: true,
-        text: 'Thank you for your message 😃',
-        type: 'success',
-      });
-
-      setForm({
-        name: '',
-        email: '',
-        message: '',
-      });
-
-      setTimeout(() => {
-        hideAlert();
-      }, 3000);
-    } catch (error) {
-      setLoading(false);
-
-      console.error(error);
-
-      showAlert({
-        show: true,
-        text: "I didn't receive your message 😢",
-        type: 'danger',
-      });
+      await navigator.clipboard.writeText(address);
+      setCopyStatus('Email copied');
+    } catch {
+      setCopyStatus('Select the address above to copy it manually.');
     }
-  };
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = data.get('name').trim();
+    const email = data.get('email').trim();
+    const message = data.get('message').trim();
+    if (!name || !message) {
+      setStatus('Please enter your name and a message.');
+      return;
+    }
+    setBusy(true);
+    setStatus('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message, website: data.get('website') }),
+      });
+      if (response.status === 429) {
+        setStatus('Please wait a minute before sending another message.');
+        return;
+      }
+      if (!response.ok || !(await response.json()).sent) throw new Error();
+      form.reset();
+      setStatus('Thanks for reaching out. Your message was sent.');
+    } catch {
+      setStatus('Your message was not sent. Please email me directly using the address on this page.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <section className="c-space my-20" id="contact">
-      {alert.show && <Alert {...alert} />}
-
-      <div className="relative min-h-screen flex items-center justify-center flex-col py-10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.06)_0%,transparent_70%)] pointer-events-none" />
-
-        <NeonGradientCard
-          borderSize={1.5}
-          borderRadius={24}
-          className="w-full max-w-xl relative z-10 shadow-2xl transition-all duration-300 hover:scale-[1.01] hover:border-purple-500/20"
-        >
-          <div className="sm:p-10 p-6 rounded-[22.5px] bg-black-100/90 backdrop-blur-md">
-
-            <h3 className="text-3xl font-bold text-white bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Let's Connect
-            </h3>
-
-            <p className="text-sm text-white-600 mt-3">
-              Whether you're looking to build a new website,
-              improve your existing platform, or bring a unique
-              project to life, I'm here to help.
-            </p>
-
-            <form
-              ref={formRef}
-              onSubmit={handleSubmit}
-              className="mt-10 flex flex-col space-y-6"
-            >
-              <label className="space-y-3">
-                <span className="field-label">
-                  Full Name
-                </span>
-
-                <input
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                  className="field-input"
-                  placeholder="Ex. John Doe"
-                />
-              </label>
-
-              <label className="space-y-3">
-                <span className="field-label">
-                  Email Address
-                </span>
-
-                <input
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                  className="field-input"
-                  placeholder="Ex. johndoe@gmail.com"
-                />
-              </label>
-
-              <label className="space-y-3">
-                <span className="field-label">
-                  Your Message
-                </span>
-
-                <textarea
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  required
-                  rows={5}
-                  className="field-input"
-                  placeholder="Share your thoughts or inquiries..."
-                />
-              </label>
-
-              <button
-                className="field-btn group"
-                type="submit"
-                disabled={loading}
-              >
-                {loading
-                  ? 'Sending...'
-                  : 'Send Message'}
-
-                <img
-                  src="/assets/arrow-up.png"
-                  alt="arrow-up"
-                  className="field-btn_arrow"
-                />
-              </button>
-            </form>
-
+    <section id="contact" aria-labelledby="contact-heading" className="c-space my-20">
+      <div className="connect-panel">
+        <div className="min-w-0">
+          <h2 id="contact-heading" className="font-bold tracking-tight text-white text-4xl sm:text-5xl">
+            Let's connect<span className="text-purple-400">.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-neutral-300 leading-7">
+            Hiring for a software or business development role? Have a project in mind?
+            Tell me about your team and what you want to build.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <a className="text-purple-200 hover:underline text-sm sm:text-base break-all" href={'mailto:' + address}>{address}</a>
+            <button type="button" onClick={copyAddress} aria-label="Copy email address"
+              className="p-3 rounded-xl bg-white/5 hover:bg-white/10">
+              <img src="/assets/copy.svg" alt="" width="18" height="18" />
+            </button>
           </div>
-        </NeonGradientCard>
+          <p role="status" className="text-sm text-purple-200">{copyStatus}</p>
+          <div className="flex flex-wrap gap-5 mt-6">
+            <a className="connect-social" href="https://www.linkedin.com/in/kiranjeet28/" target="_blank" rel="noreferrer">
+              <img src="/assets/LinkedIn.png" alt="" /> LinkedIn &#8599;
+            </a>
+            <a className="connect-social" href="https://github.com/kiranjeet28" target="_blank" rel="noreferrer">
+              <img src="/assets/github.svg" alt="" /> GitHub &#8599;
+            </a>
+          </div>
+        </div>
+
+        <form onSubmit={submit} className="grid gap-4 min-w-0">
+          <input type="text" name="website" hidden tabIndex={-1} autoComplete="off" />
+          <label>Your name
+            <input name="name" autoComplete="name" required maxLength={80} placeholder="Full name" />
+          </label>
+          <label>Email address
+            <input name="email" autoComplete="email" type="email" required maxLength={254} placeholder="you@example.com" />
+          </label>
+          <label>Message
+            <textarea name="message" rows={4} required maxLength={3000}
+              placeholder="Tell me about the role or project..." />
+          </label>
+          <button className="action primary" disabled={busy} type="submit">
+            {busy ? 'Sending...' : 'Send message'} &#8599;
+          </button>
+          <p role="status" className="text-sm text-neutral-300">
+            {status}
+          </p>
+        </form>
       </div>
     </section>
   );
-};
+}
 
-export default Contact;

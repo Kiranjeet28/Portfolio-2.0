@@ -1,21 +1,9 @@
-export const navLinks = [
-  {
-    id: 1,
-    name: 'Home',
-    href: '#home',
-  },
-  {
-    id: 2,
-    name: 'About',
-    href: '#about',
-  },
-  {
-    id: 3,
-    name: 'Work',
-    href: '#work',
-  },
-  
-];
+export const navLinks = ['Home', 'About', 'Skills', 'Projects', 'Experience', 'Resume']
+  .map(name => ({
+    id: name,
+    name,
+    href: name === 'Resume' ? '/assets/Resume.pdf' : name === 'Experience' ? '#work' : '#' + name.toLowerCase(),
+  }));
  // Technology icon paths for use in project
   export const techIcons = {
     mongodb: 'assets/icons/mongodb.png',
@@ -66,93 +54,28 @@ export const clientReviews = [
 
 export const myProjects = [
   {
-    title: 'Training and Placement (TNP) Website',
-    desc: 'The official Training and Placement website centralizes all placement activities—company visits, drives, eligibility, schedules, and results—providing students with real-time updates and seamless registration.',
-    subdesc:
-      'As part of the TNP team I maintained and managed the site for 5,000+ students, ensuring timely, accurate information flow. Authorized coordinators can securely post and update notices while students register for drives and view announcements via a streamlined interface that improves transparency and communication.',
-    duration: 'Nov 2025 – Present',
+    title: 'GNDEC Placement Portal',
+    desc: 'I maintain the placement website for 6,000+ students. Students can check eligibility, register for drives and follow results as coordinators publish updates.',
     href: 'https://www.tnpgndec.com/',
-    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9J13lb7mhmCzcO02FMQElQnvgvAsHkDYpTg&s',
-    texture: '/assets/projects/tnp.png',
-    spotlight: '/assets/spotlight2.png',
-    logoStyle: {
-      backgroundColor: '#0B1B2B',
-      border: '0.2px solid #122530',
-      boxShadow: '0px 0px 40px 0px #1E90FF33',
-    },
-    tags: [
-      { id: 1, name: 'React', path: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg' },
-      { id: 2, name: 'Node.js', path: 'https://cdn.iconscout.com/icon/premium/png-256-thumb/nodejs-icon-svg-download-png-9632853.png' },
-      { id: 3, name: 'MongoDB', path: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2ZYtHv2OLXmthRPbkmENZRXuqBVDwlsrZ1A&s' },
-     
-    ],
+    repo: 'Tnp-v2',
+    image: '/assets/project0.jpg',
+    tags: ['React', 'Node.js', 'MongoDB'],
   },
   {
     title: 'InfoCascade',
-    desc: 'A centralized digital notice board for GNDEC delivering real-time academic and institutional updates—exams, results, fees, events, and official announcements.',
-    subdesc:
-      'Built to scale with an active user base of 800+ students, InfoCascade ensures critical notices reach the campus reliably. The platform focuses on a simple, user-friendly experience for both admins and students.',
-    duration: 'Oct 2025 – Present',
+    desc: 'A campus notice board that brings exam dates, fee notices, results and events into one searchable feed for GNDEC students.',
     href: 'https://infocascadebuild.vercel.app/',
-    logo: 'https://infocascade.onrender.com/images/Infocascade.png',
-    texture: '/assets/projects/infocascade.png',
-    spotlight: '/assets/spotlight2.png',
-    logoStyle: {
-      backgroundColor: '#071527',
-      border: '0.2px solid #0E2A3B',
-      boxShadow: '0px 0px 40px 0px #00B7FF33',
-    },
-    tags: [
-      { id: 1, name: 'Next.js', path: 'https://files.raycast.com/4l8sj9rclkbbd6swwq6s1cuidn6b' },
-      { id: 2, name: 'TailwindCSS', path: 'https://www.vectorlogo.zone/logos/tailwindcss/tailwindcss-icon.svg' },
-        { id: 3, name: 'MongoDB', path: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2ZYtHv2OLXmthRPbkmENZRXuqBVDwlsrZ1A&s' },
-   
-    ],
+    repo: 'InfoCascade',
+    image: '/assets/project1.jpg',
+    tags: ['Next.js', 'Tailwind CSS', 'MongoDB'],
   },
   {
-    title: 'TyperHouse 0.2 (Phase 2)',
-    desc: 'TyperHouse 0.2 introduces ML-powered typing insights, predictive mistake recommendations, and a refreshed domain/UI at typerhouse.tech.',
-    subdesc:
-      'ML analyzes recent typing patterns to predict the next 5 likely mistakes, helping users improve accuracy proactively. Group mode, enhanced UI, and scalable deployment make training and competing seamless.',
-    duration: 'Nov 2025 – Feb 2026',
-    href: 'https://typerhouse.tech/',
-    logo: 'https://www.typerhouse.tech/_next/image?url=%2Flogo%2FLogo.png&w=32&q=75',
-    texture: '/assets/projects/typerhouse.png',
-     spotlight: '/assets/spotlight2.png',
-    logoStyle: {
-      backgroundColor: '#071527',
-      border: '0.2px solid #0E2A3B',
-      boxShadow: '0px 0px 40px 0px #00B7FF33',
-    },
-    tags: [
-      { id: 1, name: 'Next.js', path: 'https://files.raycast.com/4l8sj9rclkbbd6swwq6s1cuidn6b' },
-      { id: 2, name: 'React Three Fiber', path: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlGmKtrnxElpqw3AExKXPWWBulcwjlvDJa1Q&s' },
-      { id: 3, name: 'MongoDB', path: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2ZYtHv2OLXmthRPbkmENZRXuqBVDwlsrZ1A&s' },
-      { id: 4, name: 'Python (ML)', path: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/1280px-Python-logo-notext.svg.png' },
-      { id: 5, name: 'Docker', path: 'https://www.docker.com/wp-content/uploads/2022/03/Moby-logo.png' },
-    ],
-  },
-  {
-    title: 'TyperHouse (Phase 1)',
-    desc: 'First live phase of TyperHouse: a full-stack real-time multiplayer typing game with room creation, Google auth, live WPM tracking, and auto-start when players join.',
-    subdesc:
-      'Core features include Google authentication (NextAuth), room creation and join codes, dynamic paragraph generation, real-time WPM updates, and visual feedback for incorrect words.',
-    duration: 'Jun 2025 – Oct 2025',
-    href: 'https://typerhouse.tech',
-    logo: 'https://www.typerhouse.tech/_next/image?url=%2Flogo%2FLogo.png&w=32&q=75',
-    texture: '/assets/projects/typerhouse.png',
-    spotlight: '/assets/spotlight2.png',
-    logoStyle: {
-      backgroundColor: '#0E1F38',
-      border: '0.2px solid #0E2D58',
-      boxShadow: '0px 0px 60px 0px #2F67B64D',
-    },
-    tags: [
-     { id: 1, name: 'Next.js', path: 'https://files.raycast.com/4l8sj9rclkbbd6swwq6s1cuidn6b' },
-      { id: 2, name: 'NextAuth', path: 'https://next-auth.js.org/img/logo/logo-sm.png' },
-      { id: 3, name: 'Socket.IO', path: 'https://upload.wikimedia.org/wikipedia/commons/9/96/Socket-io.svg' },
-      { id: 4, name: 'TailwindCSS', path: 'https://www.vectorlogo.zone/logos/tailwindcss/tailwindcss-icon.svg' },
-    ],
+    title: 'TyperHouse',
+    desc: 'Players join a shared room and compare typing speeds in real time. The second version adds feedback on mistakes to help players target their practice.',
+    href: 'https://typerhouse.vercel.app/',
+    repo: 'Typer-house28',
+    image: '/assets/project2.jpg',
+    tags: ['Next.js', 'Socket.IO', 'Python', 'Docker'],
   },
 ];
 
@@ -173,43 +96,43 @@ export const workExperiences = [
     name: 'Padmas Technologies',
     pos: 'Business Development Executive Intern',
     duration: 'March 2026 - July 2026',
-    title: 'Worked at the intersection of software development and business strategy, gaining hands-on experience in client relationship management, business development, software requirement analysis, project estimation, and software pricing models. Collaborated with technical teams to understand product development lifecycles while learning how technology solutions are positioned, proposed, and delivered to clients.',
+    points: ["Reviewed client requirements with technical teams.","Helped estimate project scope and pricing for software proposals."],
     icon: 'https://padmastechnologies.com/_next/image?url=%2Fassets%2Fimages%2FPadmas-tm-logo-blue.png&w=3840&q=75',
     animation: 'victory',
   },
    {
     id: 2,
     name: 'Training and Placement Cell, GNDEC, Ludhiana',
-    pos: 'Software Er.',
-    duration: 'Nov 2025- Present',
-    title: "Currently working as a Software Engineer at the Training and Placement Cell of GNDEC, Ludhiana. In this role, I am responsible for developing and maintaining software solutions that support the placement activities of the institution. I collaborate with a team to create efficient systems for managing student placements, employer interactions, and data analytics. This experience has allowed me to enhance my technical skills while contributing to the success of the placement cell.",
+    pos: 'Software Engineer',
+    duration: 'Nov 2025 - Present',
+    points: ["Maintain the placement portal used by 6,000+ students.","Work with the team on employer interactions, student registrations and placement data."],
     icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9J13lb7mhmCzcO02FMQElQnvgvAsHkDYpTg&s',
     animation: 'victory',
   },
   {
     id: 3,
     name: 'Mohey Innovations',
-    pos: 'Software Er.',
+    pos: 'Software Engineer',
     duration: 'Nov 2024 - Aug 2025',
-    title: "Worked at a startup where I gained hands-on experience in managing various aspects of a project. Handled both frontend and backend development, along with deployment responsibilities.",
+    points: ["Developed frontend features and backend services.","Handled application deployment."],
     icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS6XQky7hNYwbp8bQ30RLNzc3riPqosYKKRw&s',
     animation: 'victory',
   },
   {
     id: 4,
     name: 'RD group of Industries',
-    pos: 'Software Er.',
+    pos: 'Software Engineer',
     duration: 'Jul 2024 - Sep 2024',
-    title: "Gained full-stack development experience while working under tight deadlines. Learned to collaborate effectively with a team and improved my communication skills in a professional environment.",
+    points: ["Worked with teammates to deliver frontend and backend features under tight deadlines."],
     icon: 'https://media.licdn.com/dms/image/v2/C560BAQHQ-yCD-LnPhw/company-logo_200_200/company-logo_200_200/0/1630669708377?e=2147483647&v=beta&t=cB4g93R3CQSsKiMCogwDl33QsL0Mp6fhxLZUd9x6b3U',
     animation: 'clapping',
   },
   {
-    id: 4,
+    id: 5,
     name: 'Voltsec.io',
-    pos: 'Junior Software Er.',
+    pos: 'Junior Software Engineer',
     duration: 'Apr 2024 - Jul 2024',
-    title: "At Voltsec.io, I improved my organizational skills by managing projects, tracking tasks, and maintaining centralized documentation. Gained exposure to team workflows and agile methodologies.",
+    points: ["Tracked project tasks and kept team documentation in one place."],
     icon: 'https://avatars.githubusercontent.com/u/105448433?s=280&v=4',
     animation: 'salute',
   },
